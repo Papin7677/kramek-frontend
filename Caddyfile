@@ -1,0 +1,30 @@
+# Serves the built shop and forwards the API. With DOMAIN set, Caddy gets a certificate for it by
+# itself; without it, plain http on port 80 for local Docker.
+{$DOMAIN::80} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://widget.packeta.com; frame-src 'self' https://widget.packeta.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle /feeds/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv
+		# File names in assets contain a hash, so they never change; the page itself is always checked.
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/* /fonts/* /img/*
+		header @page Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
