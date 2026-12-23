@@ -1,6 +1,10 @@
 # Krámek frontend
 
-The shop and admin of Krámek, a demo Czech coffee e-shop: React 19, TypeScript, Tailwind 4 and TanStack Query. The backend's README tells the whole story and starts everything with one command; this page is for working on the frontend.
+[![ci](https://github.com/Papin7677/kramek-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Papin7677/kramek-frontend/actions/workflows/ci.yml)
+
+![An order from the product page to the packed parcel](https://raw.githubusercontent.com/Papin7677/kramek-backend/main/docs/demo.gif)
+
+The shop and admin of Krámek, a demo Czech coffee e-shop: React 19, TypeScript, Tailwind 4 and TanStack Query. To run the whole shop with one command, start from [kramek-backend](https://github.com/Papin7677/kramek-backend); this page is for working on the frontend.
 
 ```bash
 npm install
