@@ -2,9 +2,9 @@
 
 [![ci](https://github.com/Papin7677/kramek-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Papin7677/kramek-frontend/actions/workflows/ci.yml)
 
-[![Krámek showcase: shopping, card and transfer payments, and the admin](docs/showcase.gif)](docs/showcase.mp4)
+[![Krámek showcase: shopping, card and transfer payments, and the admin](docs/showcase.gif)](docs/showcase.mp4?raw=true)
 
-[Watch it as a sharper video](docs/showcase.mp4) (69 seconds, no sound).
+[Download the sharper video](docs/showcase.mp4?raw=true) (69 seconds, 4 MB, no sound).
 
 The shop and admin of Krámek, a demo Czech coffee e-shop: React 19, TypeScript, Tailwind 4 and TanStack Query. To run the whole shop with one command, start from [kramek-backend](https://github.com/Papin7677/kramek-backend); this page is for working on the frontend.
 
