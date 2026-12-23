@@ -28,11 +28,12 @@ function CartLink() {
     <p className="sr-only" aria-live="polite">
       {announcement}
     </p>
-    <Link to="/kosik" className="flex items-center gap-1.5 rounded-lg px-2 py-2 font-semibold hover:bg-surface sm:gap-2 sm:px-3" aria-label={`Košík, ${count} ks`}>
+    <Link to="/kosik" className="flex items-center gap-1.5 rounded-lg px-2 py-2 font-semibold hover:bg-surface sm:gap-2 sm:px-3">
       <Bag />
       <span className="max-[380px]:sr-only">Košík</span>
       <span ref={badge} className={`nums grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-sm ${count > 0 ? "bg-brand text-white" : "bg-surface text-muted"}`}>
         {count}
+        <span className="sr-only"> ks</span>
       </span>
     </Link>
     </>

@@ -57,6 +57,10 @@ h1, h2, h3 {
 .nums {
   font-variant-numeric: tabular-nums;
 }
+/* This font's tabular figures also stretch the decimal point, which the admin's amounts have. */
+html[data-admin] .nums {
+  font-variant-numeric: normal;
+}
 
 @layer components {
   .btn {

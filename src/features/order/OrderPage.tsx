@@ -30,12 +30,11 @@ function headline(o: Order): { title: string; text: string } {
 function Copyable({ label, value, copy = value }: { label: string; value: string; copy?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-3 py-3">
-      <div>
-        <dt className="text-sm text-muted">{label}</dt>
-        <dd className="nums text-lg font-semibold">{value}</dd>
-      </div>
-      <button
+    <div className="py-3">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="flex items-center justify-between gap-3">
+        <span className="nums text-lg font-semibold">{value}</span>
+        <button
         type="button"
         className="btn btn-secondary btn-sm"
         aria-label={`Kopírovat: ${label}`}
@@ -47,7 +46,8 @@ function Copyable({ label, value, copy = value }: { label: string; value: string
         }
       >
         {copied ? "Zkopírováno" : "Kopírovat"}
-      </button>
+        </button>
+      </dd>
     </div>
   );
 }
