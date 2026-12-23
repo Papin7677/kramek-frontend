@@ -26,7 +26,3 @@ export function VariantPicker({ skus, value, onChange }: { skus: Sku[]; value: s
     </fieldset>
   );
 }
-
-export function firstAvailable(skus: Sku[]) {
-  return (skus.find((s) => s.available > 0) ?? skus[0]).code;
-}

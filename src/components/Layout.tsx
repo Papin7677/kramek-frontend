@@ -1,22 +1,33 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
-import { useCart } from "../features/cart/CartContext";
+import { countItems, useCart } from "../features/cart/api";
 import { Bag } from "./Icons";
 
 function CartLink() {
-  const { count, addedTick } = useCart();
+  const { data: cart } = useCart();
+  const count = countItems(cart);
   const badge = useRef<HTMLSpanElement>(null);
+  const before = useRef<number | null>(null);
+  const [announcement, setAnnouncement] = useState("");
 
-  // The count lands with a short scale on every add.
+  // The count lands with a short scale on every add, and screen readers hear it.
   useEffect(() => {
+    if (!cart) return;
+    const grew = before.current !== null && count > before.current;
+    before.current = count;
     const el = badge.current;
-    if (!el || addedTick === 0) return;
+    if (!grew || !el) return;
+    setAnnouncement(`Přidáno. V košíku: ${count} ks`);
     el.classList.remove("bump");
     void el.offsetWidth;
     el.classList.add("bump");
-  }, [addedTick]);
+  }, [cart, count]);
 
   return (
+    <>
+    <p className="sr-only" aria-live="polite">
+      {announcement}
+    </p>
     <Link to="/kosik" className="flex items-center gap-1.5 rounded-lg px-2 py-2 font-semibold hover:bg-surface sm:gap-2 sm:px-3" aria-label={`Košík, ${count} ks`}>
       <Bag />
       <span className="max-[380px]:sr-only">Košík</span>
@@ -24,13 +35,13 @@ function CartLink() {
         {count}
       </span>
     </Link>
+    </>
   );
 }
 
 const navCls = "rounded-lg px-2 py-2 hover:bg-surface sm:px-3";
 
 export function Layout() {
-  const { lastAdded, addedTick } = useCart();
   return (
     <div className="flex min-h-svh flex-col">
       <a href="#obsah" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-10 focus:z-50 focus:rounded-lg focus:bg-paper focus:px-4 focus:py-2">
@@ -68,6 +79,11 @@ export function Layout() {
               <li>Výdej na výdejních místech Zásilkovny</li>
               <li>Platba převodem s QR kódem nebo kartou</li>
               <li>Ceny jsou včetně DPH</li>
+              <li>
+                <Link to="/soukromi" className="link">
+                  Ochrana soukromí
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -81,9 +97,6 @@ export function Layout() {
           </div>
         </div>
       </footer>
-      <p className="sr-only" aria-live="polite">
-        {addedTick > 0 && lastAdded ? `Přidáno do košíku: ${lastAdded}` : ""}
-      </p>
       <ScrollRestoration />
     </div>
   );

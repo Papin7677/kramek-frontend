@@ -1,17 +1,25 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { Check } from "../../components/Icons";
 import { ProductPhoto } from "../../components/ProductPhoto";
 import { formatCzk } from "../../lib/format";
-import { useCart } from "../cart/CartContext";
+import { cartErrorText, useAddToCart } from "../cart/api";
 import { hasPriceRange, inStock, lowestPrice } from "./api";
 import type { Product } from "./types";
 
 function ProductItem({ product }: { product: Product }) {
-  const { add, addedTick, lastAdded } = useCart();
+  const cart = useAddToCart();
+  const [justAdded, setJustAdded] = useState(false);
   const single = product.skus.length === 1 ? product.skus[0] : null;
   const href = `/produkt/${product.slug}`;
-  const justAdded = !!single && addedTick > 0 && lastAdded === product.name;
   const price = formatCzk(lowestPrice(product));
+
+  function onAdd(skuId: number) {
+    cart.add(skuId, () => {
+      setJustAdded(true);
+      window.setTimeout(() => setJustAdded(false), 2000);
+    });
+  }
 
   return (
     <li className="group flex flex-col">
@@ -36,7 +44,7 @@ function ProductItem({ product }: { product: Product }) {
           {!inStock(product) ? (
             <span className="text-sm text-muted">Vyprodáno</span>
           ) : single ? (
-            <button type="button" className="btn btn-primary btn-sm w-full sm:w-auto" data-done={justAdded ? "true" : undefined} onClick={() => add(single.code, product.name)}>
+            <button type="button" className="btn btn-primary btn-sm w-full sm:w-auto" data-done={justAdded ? "true" : undefined} aria-label={`Do košíku: ${product.name}`} disabled={cart.isPending} onClick={() => onAdd(single.id)}>
               {justAdded ? (
                 <>
                   <Check /> Přidáno
@@ -51,6 +59,11 @@ function ProductItem({ product }: { product: Product }) {
             </Link>
           )}
         </div>
+        {cart.isError && (
+          <p role="alert" className="error-text mt-2">
+            {cartErrorText(cart.error)}
+          </p>
+        )}
       </div>
     </li>
   );

@@ -20,3 +20,8 @@ export function kusu(n: number) {
   if (n >= 2 && n <= 4) return `Poslední ${n} kusy`;
   return `Posledních ${n} kusů`;
 }
+
+const dateTime = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Europe/Prague" });
+
+/** "2026-12-28T09:30:00Z" → "28. prosince v 10:30" */
+export const formatDeadline = (iso: string) => dateTime.format(new Date(iso));

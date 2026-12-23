@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Check } from "../../components/Icons";
 import { formatCzk, pricePer100g } from "../../lib/format";
-import { useCart } from "../cart/CartContext";
+import { cartErrorText, useAddToCart } from "../cart/api";
 import { StockNote } from "./StockNote";
 import type { Product } from "./types";
-import { VariantPicker, firstAvailable } from "./VariantPicker";
+import { firstAvailable } from "./api";
+import { VariantPicker } from "./VariantPicker";
 
 // Size selector, price, stock and the add button: shared by the featured
 // coffee on the home page and the product page.
 export function BuyBox({ product, showCode = false }: { product: Product; showCode?: boolean }) {
-  const { add } = useCart();
+  const cart = useAddToCart();
   const [code, setCode] = useState(() => firstAvailable(product.skus));
   const [added, setAdded] = useState<string | null>(null);
   const sku = product.skus.find((s) => s.code === code)!;
@@ -17,9 +18,10 @@ export function BuyBox({ product, showCode = false }: { product: Product; showCo
   const justAdded = added === code;
 
   function onAdd() {
-    add(sku.code, `${product.name}, ${sku.name}`);
-    setAdded(sku.code);
-    window.setTimeout(() => setAdded((a) => (a === sku.code ? null : a)), 2000);
+    cart.add(sku.id, () => {
+      setAdded(sku.code);
+      window.setTimeout(() => setAdded((a) => (a === sku.code ? null : a)), 2000);
+    });
   }
 
   return (
@@ -30,6 +32,7 @@ export function BuyBox({ product, showCode = false }: { product: Product; showCo
         onChange={(c) => {
           setCode(c);
           setAdded(null);
+          cart.reset();
         }}
       />
       <div>
@@ -39,7 +42,7 @@ export function BuyBox({ product, showCode = false }: { product: Product; showCo
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-        <button type="button" className="btn btn-primary w-full sm:w-auto sm:min-w-48" data-done={justAdded ? "true" : undefined} disabled={soldOut} onClick={onAdd}>
+        <button type="button" className="btn btn-primary w-full sm:w-auto sm:min-w-48" data-done={justAdded ? "true" : undefined} disabled={soldOut || cart.isPending} onClick={onAdd}>
           {justAdded ? (
             <>
               <Check /> Přidáno do košíku
@@ -52,6 +55,11 @@ export function BuyBox({ product, showCode = false }: { product: Product; showCo
         </button>
         <StockNote sku={sku} />
       </div>
+      {cart.isError && (
+        <p role="alert" className="error-text">
+          {cartErrorText(cart.error)}
+        </p>
+      )}
       {showCode && <p className="text-sm text-muted">Kód: {sku.code}</p>}
     </div>
   );

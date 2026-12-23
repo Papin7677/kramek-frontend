@@ -6,13 +6,13 @@ import { ProductGrid } from "./ProductGrid";
 import type { Product } from "./types";
 
 function Facts({ product }: { product: Product }) {
-  const rows: [string, string][] = [...product.details, ["DPH", `${product.vatRate} %`]];
+  const rows = [...product.details, { label: "DPH", value: `${product.vatRate} %` }];
   return (
     <dl className="mt-10 divide-y divide-line border-y border-line text-[0.9375rem]">
-      {rows.map(([k, v]) => (
-        <div key={k} className="grid grid-cols-[8rem_1fr] gap-4 py-3">
-          <dt className="text-muted">{k}</dt>
-          <dd className="break-words">{v}</dd>
+      {rows.map(({ label, value }) => (
+        <div key={label} className="grid grid-cols-[8rem_1fr] gap-4 py-3">
+          <dt className="text-muted">{label}</dt>
+          <dd className="break-words">{value}</dd>
         </div>
       ))}
     </dl>
@@ -89,7 +89,7 @@ export function ProductPage() {
           </h1>
           <p className="mt-4 max-w-[48ch] text-lg text-muted">{product.description}</p>
           <div className="mt-8">
-            <BuyBox product={product} showCode />
+            <BuyBox key={product.slug} product={product} showCode />
           </div>
           <Facts product={product} />
         </div>
